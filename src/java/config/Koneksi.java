@@ -12,7 +12,7 @@ public class Koneksi {
             // Sesuaikan dengan nama database guswarung_db
             String url = "jdbc:mysql://localhost:3306/guswarung"; 
             String user = "root"; 
-            String pass = ""; 
+            String pass = "root"; 
             
             DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
             mysqlconfig = DriverManager.getConnection(url, user, pass);            

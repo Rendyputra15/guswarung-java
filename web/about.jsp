@@ -1,6 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ page import="models.Order, java.util.List, java.text.SimpleDateFormat" %>
 <%@ page import="models.User" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+
 <%
     // Ambil object user dari session
     User user = (User) session.getAttribute("user");
@@ -45,39 +47,60 @@
         .stat-item .material-symbols-outlined { font-size: 48px; color: #ffc107; }
         .section-title { font-weight: 700; color: #5a2e00; text-align: center; margin-bottom: 10px; }
         .underline { width: 70px; height: 4px; background-color: #ffc107; margin: 0 auto 20px; border-radius: 2px; }
+        
+        /* Style Feedback Section */
+        .feedback-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #eee;
+            height: 100%;
+            transition: 0.3s;
+            position: relative;
+        }
+        .feedback-card:hover {
+            box-shadow: 0 10px 30px rgba(255, 193, 7, 0.2);
+            border-color: #ffc107;
+            transform: translateY(-5px);
+        }
+        .quote-icon {
+            font-size: 30px;
+            color: #ffc107;
+            opacity: 0.2;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .customer-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffc107;
+        }
+
         .contact-card { background: #fff; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 25px; text-align: center; height: 100%; transition: 0.3s; }
         .contact-card:hover { transform: translateY(-10px); }
         .contact-card span { font-size: 40px; color: #ffc107; }
-        footer { background: #222; color: #eee; padding: 40px 0; margin-top: 50px; }
+        
         .nav-link.active {
-    color: #fff !important; /* Warna teks saat aktif */
-    background-color: rgba(0, 0, 0, 0.1); /* Background tipis */
-    border-radius: 8px;
-    padding: 8px 15px;
-}
+            color: #fff !important;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 8px 15px;
+        }
     </style>
 </head>
 <body>
     <%
-        // 1. Ambil nama user dari session (pastikan nama atribut sama dengan di Servlet)
-//        String userName = (String) session.getAttribute("userName");
-
-        // 2. Jika session kosong, lempar ke login
-        if (userName == null) {
-            response.sendRedirect("login.jsp");
-            return; // Penting agar kode di bawah tidak dijalankan
-        }
-
-        // 3. Inisialisasi variabel badge pesanan agar tidak error "cannot be resolved"
+        // Inisialisasi variabel badge pesanan
         Integer newOrdersCount = (Integer) request.getAttribute("newOrdersCount");
-        if (newOrdersCount == null) {
-            newOrdersCount = 0; // Default jika tidak ada data
-        }
+        if (newOrdersCount == null) newOrdersCount = 0;
     %>
 
-    <nav class="fixed-top navbar navbar-expand-lg shadow-lg" style="background-color: #ffc107">
+    <nav class="fixed-top navbar navbar-expand-lg shadow-lg">
         <div class="container">
-            <a class="navbar-brand text-white fw-bold" href="/home">
+            <a class="navbar-brand text-white fw-bold" href="home">
                 <img src="${pageContext.request.contextPath}/img/logo/logo.png" width="40" height="40">
                 GusWarung
             </a>
@@ -89,76 +112,36 @@
             <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
                 <ul class="navbar-nav align-items-center">
                     <li class="nav-item">
-        <a class="nav-link text-black <%= currentPath.contains("home") ? "active fw-bold border-bottom border-dark" : "" %>" href="home">Home</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-black <%= currentPath.contains("sell") ? "active fw-bold border-bottom border-dark" : "" %>" href="sell">Penjualan</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-black <%= currentPath.contains("about") ? "active fw-bold border-bottom border-dark" : "" %>" href="about">About</a>
-    </li>
+                        <a class="nav-link text-black <%= currentPath.contains("home") ? "active fw-bold border-bottom border-dark" : "" %>" href="home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-black <%= currentPath.contains("sell") ? "active fw-bold border-bottom border-dark" : "" %>" href="sell">Penjualan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-black <%= currentPath.contains("about") ? "active fw-bold border-bottom border-dark" : "" %>" href="about">About</a>
+                    </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-black d-flex align-items-center position-relative"
-                           href="#" role="button" data-bs-toggle="dropdown">
+                        <a class="nav-link dropdown-toggle text-black d-flex align-items-center position-relative" href="#" role="button" data-bs-toggle="dropdown">
                             <c:choose>
-                                    <%-- Jika session userAvatar ada isinya (hasil upload) --%>
-                                    <c:when test="${not empty sessionScope.userAvatar}">
-                                        <img src="${pageContext.request.contextPath}/${sessionScope.userAvatar}" 
-                                             width="32" height="32" class="rounded-circle me-2 shadow-sm" 
-                                             style="object-fit: cover; border: 2px solid #fff;">
-                                    </c:when>
-                                </c:choose>
-                            
-                            <%-- Menampilkan Nama User --%>
+                                <c:when test="${not empty user.avatar}">
+                                    <img src="${pageContext.request.contextPath}/${user.avatar}" width="32" height="32" class="rounded-circle me-2 shadow-sm" style="object-fit: cover; border: 2px solid #fff;">
+                                </c:when>
+                                <c:otherwise>
+                                    <i class="fas fa-user-circle fs-4 me-2"></i>
+                                </c:otherwise>
+                            </c:choose>
                             <span class="fw-bold"><%= userName %></span>
-
-                            <%-- Menampilkan Badge jika ada pesanan baru --%>
                             <% if (newOrdersCount > 0) { %>
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                    <%= newOrdersCount %>
-                                </span>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"><%= newOrdersCount %></span>
                             <% } %>
                         </a>
 
                         <ul class="dropdown-menu dropdown-menu-end bg-warning shadow">
-    <li><span class="dropdown-item fw-bold text-black border-bottom">Halo, <%= userName %></span></li>
-    
-    <li><h6 class="dropdown-header text-dark mt-2">🔔 Status Pesanan Terbaru</h6></li>
-
-    <%
-        List<Order> latestOrders = (List<Order>) request.getAttribute("latestOrders");
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM HH:mm");
-
-        if (latestOrders != null && !latestOrders.isEmpty()) {
-            for (Order ord : latestOrders) {
-                String status = ord.getStatus();
-                String textClass = "text-primary";
-                if (status.contains("Baru") || status.contains("Menunggu")) textClass = "text-info";
-                else if (status.contains("Selesai") || status.contains("Lunas")) textClass = "text-success";
-                else if (status.contains("Batal")) textClass = "text-danger";
-    %>
-        <li>
-            <a class="dropdown-item small border-bottom py-2" href="#" style="line-height: 1.2;">
-                <div class="d-flex justify-content-between">
-                    <strong>#<%= ord.getId() %></strong>
-                    <span class="text-muted" style="font-size: 10px;"><%= sdf.format(ord.getCreatedAt()) %></span>
-                </div>
-                <span class="<%= textClass %> fw-bold" style="font-size: 11px;">
-                    Status: <%= status %>
-                </span>
-            </a>
-        </li>
-    <% 
-            }
-        } else { 
-    %>
-        <li><span class="dropdown-item text-muted small">Belum ada pesanan terbaru.</span></li>
-    <% } %>
-
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="profile.jsp">Akun Saya</a></li>
-    <li><a class="dropdown-item text-danger" href="LogoutServlet">Keluar</a></li>
-</ul>
+                            <li><span class="dropdown-item fw-bold text-black border-bottom">Halo, <%= userName %></span></li>
+                            <li><a class="dropdown-item mt-2" href="profile.jsp">Akun Saya</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="LogoutServlet">Keluar</a></li>
+                        </ul>
                     </li>
                 </ul>
             </div>
@@ -184,15 +167,6 @@
         </div>
     </section>
 
-    <section class="container my-5">
-        <h2 class="section-title" data-aos="fade-right">Cerita Kami</h2>
-        <div class="underline"></div>
-        <p class="text-center mx-auto" style="max-width: 750px;" data-aos="fade-up">
-            GusWarung didirikan untuk menyajikan hidangan rumahan berkualitas tinggi dengan harga terjangkau. 
-            Setiap menu kami dibuat dari bahan segar pilihan dan resep turun-temurun.
-        </p>
-    </section>
-
     <section class="container py-5 text-center">
         <h2 class="section-title" data-aos="fade-down">Profil Video</h2>
         <div class="underline"></div>
@@ -203,24 +177,78 @@
         </div>
     </section>
 
+    <section class="container py-5">
+        <h2 class="section-title" data-aos="fade-down">Apa Kata Mereka?</h2>
+        <div class="underline"></div>
+        <p class="text-center text-muted mb-5">Ulasan jujur dari pelanggan setia GusWarung</p>
+
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="feedback-card shadow-sm text-center text-md-start">
+                    <i class="fas fa-quote-right quote-icon"></i>
+                    <p class="text-secondary mb-4 italic">"Makanannya benar-benar terasa seperti masakan rumah. Sambalnya juara dan harganya sangat bersahabat!"</p>
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                        <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=ffc107&color=fff" class="customer-img me-3">
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">Budi Santoso</h6>
+                            <small class="text-warning"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="feedback-card shadow-sm text-center text-md-start">
+                    <i class="fas fa-quote-right quote-icon"></i>
+                    <p class="text-secondary mb-4 italic">"Tempatnya bersih dan pelayanannya cepat. Menu favorit saya Nasi Ayam Bakar, bumbunya meresap sampai ke dalam."</p>
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                        <img src="https://ui-avatars.com/api/?name=Siti+Aminah&background=ffc107&color=fff" class="customer-img me-3">
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">Siti Aminah</h6>
+                            <small class="text-warning"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="feedback-card shadow-sm text-center text-md-start">
+                    <i class="fas fa-quote-right quote-icon"></i>
+                    <p class="text-secondary mb-4 italic">"Sangat rekomended untuk makan siang bareng teman kantor. Porsinya pas dan menunya banyak pilihan."</p>
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                        <img src="https://ui-avatars.com/api/?name=Rendy+Wijaya&background=ffc107&color=fff" class="customer-img me-3">
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">Rendy Wijaya</h6>
+                            <small class="text-warning"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="container my-5">
         <div class="row g-4 justify-content-center">
             <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
                 <div class="contact-card">
                     <span class="material-symbols-outlined">location_on</span>
-                    <h5>Lokasi</h5>
-                    <p>Jl. Raya Kendung No 70, Benowo, Surabaya</p>
+                    <h5 class="text-dark">Lokasi</h5>
+                    <p class="text-muted">Jl. Raya Kendung No 70, Benowo, Surabaya</p>
                 </div>
             </div>
             <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
                 <div class="contact-card">
                     <span class="material-symbols-outlined">call</span>
-                    <h5>WhatsApp</h5>
-                    <p>+62 812 3456 7890</p>
+                    <h5 class="text-dark">WhatsApp</h5>
+                    <p class="text-muted">+62 812 3456 7890</p>
                 </div>
             </div>
         </div>
     </section>
+
+    <footer class="text-center text-white">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 GusWarung. Semua Hak Dilindungi.</p>
+        </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
